@@ -62,7 +62,21 @@ set_false_path -from {arx* ary*}
 set_false_path -from {vs_line*}
 set_false_path -from {ColorBurst_Range* PhaseInc* pal_en cvbs yc_en}
 
-set_false_path -from {ascal|o_ihsize*}
+if {[string match quartus_sta* $::quartus(nameofexecutable)]} {
+	set_false_path -from {ascal|o_ihsize[*]* ascal|o_ihsize_temp*}
+	set_false_path -from {ascal|o_h_poly_use_adaptive* ascal|o_v_poly_use_adaptive*}
+
+	set_multicycle_path -from {ascal|o_vacpt[*]*} -to {ascal|o_adrs_pre*} -setup 2
+	set_multicycle_path -from {ascal|o_vacpt[*]*} -to {ascal|o_adrs_pre*} -hold 1
+
+	set_multicycle_path -from {ascal|o_ihsizem*} -setup 3
+	set_multicycle_path -from {ascal|o_ihsizem*} -hold 2
+
+	set_multicycle_path -from {ascal|o_vcpt_pre3*} -to {ascal|o_vcpt_pre3* ascal|o_sync ascal|o_fload*} -setup 2
+	set_multicycle_path -from {ascal|o_vcpt_pre3*} -to {ascal|o_vcpt_pre3* ascal|o_sync ascal|o_fload*} -hold 1
+} else {
+	set_false_path -from {ascal|o_ihsize*}
+}
 set_false_path -from {ascal|o_ivsize*}
 set_false_path -from {ascal|o_format*}
 set_false_path -from {ascal|o_hdown}
