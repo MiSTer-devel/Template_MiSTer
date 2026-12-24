@@ -23,13 +23,13 @@ set_clock_groups -exclusive \
 
 set_false_path -from [get_ports {KEY*}]
 set_false_path -from [get_ports {BTN_*}]
-set_false_path -to   [get_ports {LED_*}]
+set_false_path -to   [get_ports {LED_* LED[*]}]
 set_false_path -to   [get_ports {VGA_*}]
 set_false_path -from [get_ports {VGA_EN}]
 set_false_path -to   [get_ports {AUDIO_SPDIF}]
 set_false_path -to   [get_ports {AUDIO_L}]
 set_false_path -to   [get_ports {AUDIO_R}]
-set_false_path -from {get_ports {SW[*]}}
+set_false_path -from [get_ports {SW[*]}]
 set_false_path -to   {cfg[*]}
 set_false_path -from {cfg[*]}
 set_false_path -from {VSET[*]}
@@ -53,8 +53,8 @@ set_false_path -to   {*_osd|half}
 
 set_false_path -to   {WIDTH[*] HFP[*] HS[*] HBP[*] HEIGHT[*] VFP[*] VS[*] VBP[*]}
 set_false_path -from {WIDTH[*] HFP[*] HS[*] HBP[*] HEIGHT[*] VFP[*] VS[*] VBP[*]}
-set_false_path -to   {FB_BASE[*] FB_BASE[*] FB_WIDTH[*] FB_HEIGHT[*] LFB_HMIN[*] LFB_HMAX[*] LFB_VMIN[*] LFB_VMAX[*]}
-set_false_path -from {FB_BASE[*] FB_BASE[*] FB_WIDTH[*] FB_HEIGHT[*] LFB_HMIN[*] LFB_HMAX[*] LFB_VMIN[*] LFB_VMAX[*]}
+set_false_path -to   {FB_BASE[*] FB_WIDTH[*] FB_HEIGHT[*] LFB_HMIN[*] LFB_HMAX[*] LFB_VMIN[*] LFB_VMAX[*]}
+set_false_path -from {FB_BASE[*] FB_WIDTH[*] FB_HEIGHT[*] LFB_HMIN[*] LFB_HMAX[*] LFB_VMIN[*] LFB_VMAX[*]}
 set_false_path -to   {vol_att[*] scaler_flt[*] led_overtake[*] led_state[*]}
 set_false_path -from {vol_att[*] scaler_flt[*] led_overtake[*] led_state[*]}
 set_false_path -from {aflt_* acx* acy* areset* arc*}
@@ -62,7 +62,21 @@ set_false_path -from {arx* ary*}
 set_false_path -from {vs_line*}
 set_false_path -from {ColorBurst_Range* PhaseInc* pal_en cvbs yc_en}
 
-set_false_path -from {ascal|o_ihsize*}
+if {[string match quartus_sta* $::quartus(nameofexecutable)]} {
+	set_false_path -from {ascal|o_ihsize[*]* ascal|o_ihsize_temp*}
+	set_false_path -from {ascal|o_h_poly_use_adaptive* ascal|o_v_poly_use_adaptive*}
+
+	set_multicycle_path -from {ascal|o_vacpt[*]*} -to {ascal|o_adrs_pre*} -setup 2
+	set_multicycle_path -from {ascal|o_vacpt[*]*} -to {ascal|o_adrs_pre*} -hold 1
+
+	set_multicycle_path -from {ascal|o_ihsizem*} -setup 3
+	set_multicycle_path -from {ascal|o_ihsizem*} -hold 2
+
+	set_multicycle_path -from {ascal|o_vcpt_pre3*} -to {ascal|o_vcpt_pre3* ascal|o_sync ascal|o_fload*} -setup 2
+	set_multicycle_path -from {ascal|o_vcpt_pre3*} -to {ascal|o_vcpt_pre3* ascal|o_sync ascal|o_fload*} -hold 1
+} else {
+	set_false_path -from {ascal|o_ihsize*}
+}
 set_false_path -from {ascal|o_ivsize*}
 set_false_path -from {ascal|o_format*}
 set_false_path -from {ascal|o_hdown}
