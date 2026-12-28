@@ -513,6 +513,7 @@ ARCHITECTURE rtl OF ascal IS
 	SIGNAL o_hcpt,o_vcpt,o_vcpt_pre,o_vcpt_pre2,o_vcpt_pre3,o_vcpt2 : uint12;
 	SIGNAL o_ihsize,o_ihsizem,o_ivsize : uint12;
 	SIGNAL o_ihsize_temp, o_ihsize_temp2 : natural RANGE 0 TO 32767;
+	SIGNAL o_fbsize_temp, o_fbsize_temp2 : natural RANGE 0 TO 32767;
 
 	SIGNAL o_vfrac : unsigned(11 DOWNTO 0);
 	SIGNAL o_hfrac : arr_frac(0 TO 9);
@@ -1920,7 +1921,7 @@ BEGIN
 			o_freeze <= freeze;
 			o_bob_deint <= bob_deint;
 			o_iwfl <= i_wfl;
-			o_inter  <=i_inter; -- <ASYNC>
+			o_inter  <=i_inter AND NOT i_half; -- <ASYNC>
 			o_iendframe0<=i_endframe0; -- <ASYNC>
 			o_iendframe02<=o_iendframe0;
 			IF o_iendframe0='1' AND o_iendframe02='0' THEN
@@ -1987,6 +1988,9 @@ BEGIN
 			-- Framebuffer mode.
 			IF o_fb_ena='1' THEN
 				o_ihsize<=o_fb_hsize;
+				IF o_fb_hsize>o_hsize THEN
+					o_ihsize<=o_hsize;
+				END IF;
 				o_ivsize<=o_fb_vsize;
 				o_format<=o_fb_format;
 				o_hdown<='0';
@@ -1996,16 +2000,24 @@ BEGIN
 			-- 011=8bpp(palette) 100=16bpp 101=24bpp 110=32bpp
 			CASE o_format(2 DOWNTO 0) IS
 				WHEN "011" => o_ihsize_temp <= o_ihsize;
+					o_fbsize_temp <= o_fb_hsize;
 				WHEN "100" => o_ihsize_temp <= o_ihsize * 2;
+					o_fbsize_temp <= o_fb_hsize * 2;
 				WHEN "110" => o_ihsize_temp <= o_ihsize * 4;
+					o_fbsize_temp <= o_fb_hsize * 4;
 				WHEN OTHERS => o_ihsize_temp <= o_ihsize * 3;
+					o_fbsize_temp <= o_fb_hsize * 3;
 			END CASE;
 
 			o_ihsize_temp2 <= (o_ihsize_temp + N_BURST - 1);
+			o_fbsize_temp2 <= (o_fbsize_temp + N_BURST - 1);
 			o_hburst <= o_ihsize_temp2 / N_BURST;
 
 			IF o_fb_ena='1' AND o_fb_stride /= 0 THEN
 				o_stride<=o_fb_stride;
+			ELSIF o_fb_ena='1' THEN
+				o_stride<=to_unsigned(o_fbsize_temp2,14);
+				o_stride(NB_BURST-1 DOWNTO 0)<=(OTHERS =>'0');
 			ELSE
 				o_stride<=to_unsigned(o_ihsize_temp2,14);
 				o_stride(NB_BURST-1 DOWNTO 0)<=(OTHERS =>'0');
