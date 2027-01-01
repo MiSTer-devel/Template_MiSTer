@@ -67,6 +67,9 @@ set_global_assignment -name SEED 1
 #use only 1MB per frame for scaler to free ~21MB DDR3 RAM
 #set_global_assignment -name VERILOG_MACRO "MISTER_SMALL_VBUF=1"
 
+#let the core speed up rising edges on User port pins via USER_OUT_BOOST
+#set_global_assignment -name VERILOG_MACRO "MISTER_USER_OUT_BOOST=1"
+
 # Disable YC / Composite output to save some resources
 #set_global_assignment -name VERILOG_MACRO "MISTER_DISABLE_YC=1"
 

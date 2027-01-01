@@ -42,6 +42,7 @@ MISTER_SMALL_VBUF        | Sets a smaller video buffer for the ASCAL
 MISTER_DOWNSCALE_NN      | Ascal's downscale mode
 MISTER_DISABLE_ADAPTIVE  | Disables adaptive scan lines
 MISTER_FB_PALETTE        | Framebuffer palette
+MISTER_USER_OUT_BOOST    | Lets the core speed up rising edges on User port pins via USER_OUT_BOOST
 
 
 # Quartus version
