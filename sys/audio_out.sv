@@ -297,12 +297,12 @@ module aud_mix_top
 
 localparam boost_f1 = 4;
 localparam boost_a1 = 2;
-localparam boost_x1 = ((32767 * (boost_f1 - 1)) / ((boost_f1 * boost_a1) - 1)) + 1;
+localparam boost_x1 = ((32767 * (boost_f1 - 1)) / ((boost_f1 * boost_a1) - 1));
 localparam boost_b1 = boost_x1 * boost_a1;
 
 localparam boost_f2 = 8;
 localparam boost_a2 = 4;
-localparam boost_x2 = ((32767 * (boost_f2 - 1)) / ((boost_f2 * boost_a2) - 1)) + 1;
+localparam boost_x2 = ((32767 * (boost_f2 - 1)) / ((boost_f2 * boost_a2) - 1));
 localparam boost_b2 = boost_x2 * boost_a2;
 
 localparam  [1:0][2:0] boost_f = '{$clog2(boost_f2), $clog2(boost_f1)};
