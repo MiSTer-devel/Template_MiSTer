@@ -1208,6 +1208,7 @@ reg [23:0] dv_data;
 reg        dv_hs, dv_vs, dv_de;
 wire [23:0] dv_data_osd;
 wire dv_hs_osd, dv_vs_osd, dv_cs_osd;
+wire vga_de_osd, dv_native_ok;
 
 always @(posedge clk_vid) begin
 	reg [23:0] dv_d1, dv_d2;
@@ -1234,9 +1235,13 @@ always @(posedge clk_vid) begin
 			if(vcnt == 1) vde <= 1;
 			if(vcnt == vsz - 3) vde <= 0;
 		end
-
-		dv_de1 <= !{hss,dv_hs_osd} && vde;
 	end
+
+	// HD RGB and DE share the OSD pipeline. SD keeps the sync-derived window.
+	if(dv_native_ok && (vsz >= 13'd720))
+		dv_de1 <= vga_de_osd;
+	else if(ce_pix)
+		dv_de1 <= !{hss,dv_hs_osd} && vde;
 
 	dv_d1  <= dv_data_osd;
 	dv_hs1 <= csync_en ? dv_cs_osd : dv_hs_osd;
@@ -1254,8 +1259,10 @@ always @(posedge clk_vid) begin
 end
 
 `ifndef MISTER_DISABLE_YC
+	assign dv_native_ok = !csync_en && !yc_en;
 	assign {dv_data_osd, dv_hs_osd, dv_vs_osd, dv_cs_osd } = ~yc_en ? {vga_data_osd, vga_hs_osd, vga_vs_osd, vga_cs_osd } : {yc_o, yc_hs, yc_vs, yc_cs };
 `else
+	assign dv_native_ok = !csync_en;
 	assign {dv_data_osd, dv_hs_osd, dv_vs_osd, dv_cs_osd } = {vga_data_osd, vga_hs_osd, vga_vs_osd, vga_cs_osd };
 `endif
 
@@ -1399,7 +1406,7 @@ scanlines #(0) VGA_scanlines
 );
 
 wire [23:0] vga_data_osd;
-wire        vga_vs_osd, vga_hs_osd, vga_de_osd;
+wire        vga_vs_osd, vga_hs_osd;
 osd vga_osd
 (
 	.clk_sys(clk_sys),
